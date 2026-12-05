@@ -3,18 +3,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const scrollLeftBtn = document.getElementById('scrollLeft');
   const scrollRightBtn = document.getElementById('scrollRight');
 
-  // Horizontal Exhibition Navigation Buttons
-  const scrollAmount = 380;
+  function getScrollStep() {
+    const firstCard = track?.querySelector('.exhibition-card');
+    if (!firstCard) return 340;
+    const trackStyle = window.getComputedStyle(track);
+    const gap = parseFloat(trackStyle.columnGap || trackStyle.gap || '24');
+    return firstCard.getBoundingClientRect().width + gap;
+  }
 
-  scrollRightBtn.addEventListener('click', () => {
-    track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-  });
+  if (track && scrollRightBtn && scrollLeftBtn) {
+    scrollRightBtn.addEventListener('click', () => {
+      track.scrollBy({ left: getScrollStep(), behavior: 'smooth' });
+    });
 
-  scrollLeftBtn.addEventListener('click', () => {
-    track.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-  });
+    scrollLeftBtn.addEventListener('click', () => {
+      track.scrollBy({ left: -getScrollStep(), behavior: 'smooth' });
+    });
+  }
 
-  // Card Click Preview Modal (Ready for video/reel embeds in Sprint 2)
+  // Card Click Preview Modal
   const cards = document.querySelectorAll('.exhibition-card');
   const modal = document.getElementById('previewModal');
   const modalTitle = document.getElementById('modalTitle');
@@ -26,29 +33,41 @@ document.addEventListener('DOMContentLoaded', () => {
       modalTitle.textContent = card.dataset.title;
       modalRole.textContent = card.dataset.role;
       modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
     });
   });
 
-  closeModal.addEventListener('click', () => {
+  function hideModal() {
     modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  closeModal?.addEventListener('click', hideModal);
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      hideModal();
+    }
   });
 
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) {
-      modal.classList.remove('active');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+      hideModal();
     }
   });
 
   // One-Click Copy Email
   const copyBtn = document.getElementById('copyEmailBtn');
-  const emailText = document.getElementById('emailAddress').textContent.trim();
+  const emailText = document.getElementById('emailAddress')?.textContent.trim();
 
-  copyBtn.addEventListener('click', () => {
-    navigator.clipboard.writeText(emailText).then(() => {
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy Email';
-      }, 2000);
+  if (copyBtn && emailText && navigator.clipboard) {
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(emailText).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Email';
+        }, 2000);
+      });
     });
-  });
+  }
 });
